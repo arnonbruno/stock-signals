@@ -1,8 +1,22 @@
 # Stock-Signals
 
-**Production-grade trading signal system for Brazilian equities (IBOV + SMLL)**
+**Trading-signal research and monitoring for Brazilian equities (IBOV + SMLL)**
 
-A multi-indicator, value-investing fusion stack that combines **TrendDetectorV2** (dual-timeframe technicals), **Graham / Lynch / Greenblatt** fundamentals (via `src/fundamentals/`), and optional **news sentiment** (newsdata.io + FinBERT). **Day-to-day production monitoring** runs on the **top 50 most liquid** names through `scripts/quick_market_monitor.py` (fundamentals on, news off for API stability); the full validated universe remains available for deeper batch runs and Sheets export.
+A multi-indicator, value-investing fusion stack that combines **TrendDetectorV2** (dual-timeframe technicals), **Graham / Lynch / Greenblatt** fundamentals (via `src/fundamentals/`), and optional **news sentiment** (newsdata.io + FinBERT). The quick monitor is configured for the top 50 names in its checked-in ticker list; other runners support a broader list and Sheets export.
+
+**Question:** How can technical indicators, fundamental screens, and optional
+news sentiment be combined to produce reproducible candidate signals for
+Brazilian equities?
+
+**Contributions:** The repository provides data adapters, indicator and
+fundamental scoring, signal and position-size heuristics, monitoring scripts,
+and historical backtest artifacts. The recorded artifacts have not been
+independently reconciled into a current, leakage-free out-of-sample performance
+estimate with uncertainty. Signal scores and example "confidence" values are
+not established probabilities of profit, and neither profitability nor
+production readiness is guaranteed. Market data can be delayed, incomplete, or
+revised; trading and data-access costs and execution risks require separate
+evaluation.
 
 ---
 
@@ -21,7 +35,7 @@ A multi-indicator, value-investing fusion stack that combines **TrendDetectorV2*
   - Volume: OBV, VWAP, MFI, Volume Momentum
   - Trend: Moving Averages (MA50/MA200), ADX, DI+/DI-
 - **Signal Fusion**: Weighted ensemble combining all indicators
-- **Two-timeframe trend detection** (`TrendDetectorV2`): ~50-day macro regime + ~20-day micro trend (reduces false downtrends in bull pullbacks)
+- **Two-timeframe trend detection** (`TrendDetectorV2`): ~50-day macro regime + ~20-day micro trend; its effect on false signals needs independent evaluation
 
 ### Value Investing Integration
 - **Graham's Defensive Investor criteria** (7-point checklist)
@@ -33,13 +47,13 @@ A multi-indicator, value-investing fusion stack that combines **TrendDetectorV2*
 
 ### News Sentiment Analysis
 - **Translation pipeline**: Portuguese → English (Google Translate)
-- **FinBERT sentiment analysis**: State-of-the-art financial NLP
+- **FinBERT sentiment analysis**: pretrained financial text classification
 - **Multi-source**: newsdata.io API + Google News RSS fallback
 - **Smart caching**: 4h trading hours, 12h overnight
 - **Two-pass processing**: Technical screening → News enhancement for top candidates (disabled in the scheduled quick monitor to respect news API limits)
 
 ### Position Sizing
-- **Kelly Criterion** for optimal sizing
+- **Kelly-style heuristic** for position sizing; its assumptions and inputs require validation
 - **Volatility-adjusted** for risk management
 - **Fundamental quality adjustments**:
   - Quality picks: +20% position boost
@@ -57,7 +71,7 @@ A multi-indicator, value-investing fusion stack that combines **TrendDetectorV2*
 
 ## Operations (production monitoring)
 
-| Item | Current setup |
+| Item | Documented configuration |
 |------|----------------|
 | **Entry point** | `python scripts/quick_market_monitor.py` |
 | **Universe** | Top **50** liquid tickers from `data/top_50_tickers.json` (IBOV-oriented list; `.SA` suffix applied for Yahoo Finance) |
@@ -247,8 +261,8 @@ position = kelly × 0.5 × confidence
 
 | Condition | Adjustment | Reason |
 |-----------|------------|--------|
-| Quality pick (ROE > 20, ROIC > 15) | +20% | Compounders deserve larger position |
-| Value pick (P/E < 10, P/B < 1) | 15-50% | Contrarian opportunity |
+| Quality pick (ROE > 20, ROIC > 15) | +20% | Heuristic increase at these thresholds |
+| Value pick (P/E < 10, P/B < 1) | 15-50% | Heuristic allocation range |
 | Poor fundamentals (< 40) | -50% | Risk reduction |
 | Avoid flag | 0. Blocked | No position |
 
@@ -257,6 +271,24 @@ position = kelly × 0.5 × confidence
 ## Quick Start
 
 ### Installation
+
+The dependency ranges below are not a fully pinned environment. A clean install
+and the network-backed monitoring and Sheets workflows have not been verified
+in this review; they require the relevant provider access and local OAuth
+configuration.
+
+For the tested offline indicator, signal-fusion, and alert-formatting subset on
+Linux with Python 3.11, use a separate pinned environment:
+
+```bash
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-smoke-py311.txt
+python -m pytest -q tests/test_alert_generator.py tests/test_indicators.py tests/test_signal_fusion.py
+```
+
+This subset uses synthetic inputs and does not call market-data or messaging
+providers; it does not validate the full trading workflow or performance.
 
 ```bash
 git clone https://github.com/arnonbruno/stock-signals.git
@@ -511,7 +543,7 @@ translated = translator.translate("Petrobras lucro recorde")
 
 ---
 
-## Performance (order-of-magnitude)
+## Historical runtime estimates (not independently verified)
 
 | Metric | Typical notes |
 |--------|---------------|
@@ -578,4 +610,4 @@ MIT License. This checkout may not include a separate `LICENSE` file; treat the 
 
 - Issues: https://github.com/arnonbruno/stock-signals/issues
 - Repository: https://github.com/arnonbruno/stock-signals
-- Google Sheet: https://docs.google.com/spreadsheets/d/1OGwb43E3_CCxcmuzxHuxTWR_PS6QwD7HkKIdn06sx1E/edit
+- Google Sheet (access may require sign-in): https://docs.google.com/spreadsheets/d/1OGwb43E3_CCxcmuzxHuxTWR_PS6QwD7HkKIdn06sx1E/edit

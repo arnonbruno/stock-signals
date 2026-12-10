@@ -1,0 +1,10 @@
+# Tested Linux / Python 3.11 offline indicator and alert tests only.
+iniconfig==2.3.1
+numpy==2.4.4
+packaging==26.4
+pandas==3.0.2
+pluggy==1.7.0
+Pygments==2.21.0
+pytest==9.0.3
+python-dateutil==4.0.0
+tzdata==2026.6
