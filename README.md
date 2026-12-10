@@ -593,7 +593,12 @@ translated = translator.translate("Petrobras lucro recorde")
 
 ## License
 
-MIT License. This checkout may not include a separate `LICENSE` file; treat the above as the stated intent for the project.
+The repository has stated an intent to use the MIT license, but this checkout
+does not contain a separate license file. Original-code ownership and the terms
+of third-party data and components need confirmation before completing the
+license and attribution review.
+
+Software citation metadata is provided in [CITATION.cff](CITATION.cff).
 
 ---
 
